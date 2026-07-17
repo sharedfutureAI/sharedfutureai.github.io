@@ -220,6 +220,15 @@
   margin-right: -20px;
 }
 
+.paper-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
 .paper-fig-placeholder {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -687,11 +696,13 @@
 
   .paper-comparison-table {
     font-size: 0.75rem;
+    overflow-x: auto;
   }
 
   .paper-comparison-header,
   .paper-comparison-row {
-    grid-template-columns: 90px 1fr 1fr;
+    grid-template-columns: 120px 1fr 1fr 1fr;
+    min-width: 640px;
   }
 
   .paper-conclusion-levels {
@@ -726,7 +737,8 @@
 
   .paper-comparison-header,
   .paper-comparison-row {
-    grid-template-columns: 80px 1fr 1fr;
+    grid-template-columns: 100px 1fr 1fr 1fr;
+    min-width: 560px;
   }
 
   .paper-comparison-header span,

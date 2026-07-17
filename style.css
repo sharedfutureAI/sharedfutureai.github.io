@@ -920,14 +920,15 @@ a {
 .pub-tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 100px;
-  background: rgba(15, 38, 20, 0.04);
+  background: transparent;
   border: 1px solid var(--border);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 5000;
+  color: var(--text-primary);
+  letter-spacing: 0.06em;
 }
 
 .pub-title {
