@@ -790,6 +790,8 @@ a {
 @media (max-width: 600px) {
   :root { --section-gap: 60px; }
 
+  .manifesto { scroll-margin-top: 32px; }
+
   .principle-card {
     grid-template-columns: 1fr;
   }
