@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,200..700;1,200..700&amp;display=swap" />
+  <link rel="stylesheet" href="landscape.css" />
 </head>
 <body>
 
@@ -15,7 +16,7 @@
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="#" class="nav-logo">
-        <!--span class="logo-mark"></span-->
+        <img class="brand-symbol" src="mountains.svg" width="36" height="26" alt="" />
         <span class="logo-text">Shared Future AI</span>
       </a>
       <ul class="nav-links">
@@ -25,42 +26,26 @@
         <li><a href="about.html">About Us</a></li>
         <!--<li><a href="about.html#contact" class="nav-cta">Contact</a></li>-->
       </ul>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-label="Toggle navigation">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
 
   <!-- Hero -->
-  <section class="hero" id="hero">
-    <canvas class="hero-canvas water-canvas" id="heroCanvas"></canvas>
-    <div class="hero-content">
-      <p class="hero-label">NEW ERA, SHARED FUTURE | 新时代，共享未来</p>
-      <h1 class="hero-title">
-        Shared Future<br />
-        <em>AI</em>
+  <section id="hero">
+    <button class="sf-pond" type="button" aria-label="Ripple the water. Drag, tap or use the arrow keys." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+      <canvas class="sf-view" aria-hidden="true"></canvas>
+    </button>
+    <div class="sf-copy">
+      <h1 class="sf-title" aria-label="Shared Future AI">
+        <span class="sf-title-text"><span>Shared</span> Future AI</span>
       </h1>
-      <p class="hero-subtitle">
-        Building a Shared Future in an Era of Intelligence Abundance
-      </p>
-      <div class="hero-actions">
-        <a href="#principles" class="btn btn-primary">Read Principles</a>
-        <a href="research.html" class="btn btn-ghost">Explore Research</a>
+      <div class="sf-rule" aria-hidden="true"></div>
+      <p class="sf-description"><span>Building a Shared Future</span> in an Era of Intelligence Abundance</p>
+      <div class="sf-actions">
+        <a href="#manifesto">Read the manifesto <svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h17M12 2l6 6-6 6"/></svg></a>
       </div>
-    </div>
-    <!-- Wave divider -->
-    <div class="hero-wave" aria-hidden="true">
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0,40 C180,70 360,10 540,40 C720,70 900,10 1080,40 C1260,70 1440,10 1440,40 L1440,80 L0,80 Z" fill="#e4e7e2"/>
-      </svg>
-      <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0,40 C180,70 360,10 540,40 C720,70 900,10 1080,40 C1260,70 1440,10 1440,40 L1440,80 L0,80 Z" fill="#e4e7e2"/>
-      </svg>
-    </div>
-
-    <div class="hero-scroll-hint">
-      <span>Scroll</span>
-      <div class="scroll-line"></div>
     </div>
   </section>
 
@@ -153,15 +138,13 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <span class="logo-mark footer-logo-mark"></span>
+        <img class="brand-symbol" src="mountains.svg" width="36" height="26" alt="" />
         <span class="footer-name">Shared Future AI</span>
       </div>
-      <p class="footer-copy">
-        &copy; <span id="year"></span> Shared Future AI. Advancing the science of symbiotic intelligence.
-      </p>
     </div>
   </footer>
 
   <script src="main.js"></script>
+  <script src="landscape.js"></script>
 </body>
 </html>

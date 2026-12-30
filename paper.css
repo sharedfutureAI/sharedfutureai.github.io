@@ -390,7 +390,7 @@
 }
 
 .paper-metric-list li span {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   color: var(--accent);
   grid-row: 1;
@@ -654,7 +654,7 @@
 }
 
 .paper-citation-block code {
-  font-family: 'Courier New', 'Menlo', monospace;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   color: var(--text-secondary);
   line-height: 1.75;

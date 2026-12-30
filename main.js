@@ -4,10 +4,6 @@
 
 'use strict';
 
-// ── Year ──────────────────────────────────────────────────────
-const yearEl = document.getElementById('year');
-if (yearEl) yearEl.textContent = new Date().getFullYear();
-
 // ── Nav: scroll-based style ───────────────────────────────────
 (function () {
   const nav = document.getElementById('nav');
