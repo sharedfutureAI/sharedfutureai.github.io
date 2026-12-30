@@ -157,8 +157,9 @@
   function contours(w,h,settings){
     const aspect=smooth(.8,1.28,w/h),H=h*(.783-.065*aspect);
     const d=max(.78,min(w/960,h/616)),layers=round(63+39*aspect);
-    const paper=sky(w,h),land=surface(w,h),g=land.getContext("2d");
-    const steps=round(clamp(w/4.5,124,299)),dx=w/steps;
+    const land=surface(w,h),g=land.getContext("2d",{alpha:false});
+    // Sample the ridges and water at least once every four physical pixels.
+    const steps=max(180,ceil(w/4)),dx=w/steps;
     const spread=settings.spread/100*(.65+.35*aspect);
     const gain=settings.ink/100,near=[],front=[],traces=[],rnd=randomSource(729);
     const palettes=[
@@ -180,7 +181,12 @@
       const t=.6,phase=sin(t*.15);
       const factor=h*(.54+.46*aspect)*delta;
       const stretch=1.18-.18*aspect;
-      g.globalAlpha=1;g.globalCompositeOperation="source-over";g.drawImage(paper,0,0);
+      // Only the diffuse paper texture needs a pixel readback. Keep that
+      // temporary buffer small and paint every contour at native resolution.
+      const scale=min(1,Math.sqrt(1500000/(w*h)));
+      const paper=sky(ceil(w*scale),ceil(h*scale));
+      g.drawImage(paper,0,0,w,h);
+      paper.width=0;
       glow(g,w*(.145+.021*phase),H*.70,w*.25,h*.23,"#41967935");
       glow(g,w*(.865-.03*phase),H*.62,w*.24,h*.28,"#1c927429");
       const wash=fade(g,0,h*.38,0,h,[[0,"#bedbcf"],[.51,"#bdded3"],[.82,"#b9dfd288"],[1,"#daebe400"]]);
@@ -255,7 +261,9 @@
       const u=l/steps;
       profile[l]=h*(.035+.021*aspect)*(1-.18*gauss((u-.5)/.132));
     }
+    let redrawFrom=0;
     function swell(c,t,rows,close,shift){
+      let top=h;
       const size=settings.amplitude/100;
       const travel=close?.78*t:.51*t;
       for(let l=0;l<=steps;l++){
@@ -274,6 +282,7 @@
           const y=sin(p)+.24*sin(q)+.105*cos(2*p);
           const local=deflection[l]+(lag[l]-deflection[l])*slow;
           now[l]=points[l]+profile[l]*lift*y-local*follow;
+          top=min(top,now[l]);
         }
         c.lineWidth=d*(v===0?1.22:.89);
         c.globalAlpha=clamp(ink*(v===0?1.23:.92+.08*cos(.57*t+v*8))*(close?1:.81));
@@ -296,6 +305,7 @@
         for(let l=first+1;l<=end;l++)c.lineTo(l*dx,points[l]);
         c.stroke();
       }
+      return top;
     }
     function draw(c,t,water,stamp,dt){
       const shift=water.sample(stamp,force,aspect);
@@ -306,16 +316,22 @@
         deflection[i]+=(target-deflection[i])*response;
         lag[i]+=(deflection[i]-lag[i])*drag;
       }
-      c.save();c.drawImage(land,0,0);
-      swell(c,t,near,false,shift);
-      swell(c,t,front,true,shift);
+      c.save();
+      // Restore just the area covered by the previous waves. The first
+      // frame after a resize restores the entire background.
+      const y=redrawFrom;
+      c.drawImage(land,0,y,w,h-y,0,y,w,h-y);
+      const nearTop=swell(c,t,near,false,shift);
+      const frontTop=swell(c,t,front,true,shift);
+      redrawFrom=max(0,floor(min(nearTop,frontTop)-2*d-2));
       c.restore();
     }
     return {draw};
   }
   const pond=root.querySelector(".sf-pond"),canvas=pond.querySelector("canvas");
   const ctx=canvas.getContext("2d",{alpha:false});
-  let time=.6,last=0,frame=null,visible=true,key="",raf=0;
+  let time=.6,last=0,frame=null,visible=true,raf=0;
+  let bounds=canvas.getBoundingClientRect();
   const water=waterInput(pond,params,requestDraw);
   function requestDraw(){
     if(!raf&&visible&&!document.hidden&&root.isConnected)raf=requestAnimationFrame(paint);
@@ -323,15 +339,16 @@
   function paint(now){
     raf=0;
     if(!visible||document.hidden||!root.isConnected){last=0;return}
-    const w=root.clientWidth,h=root.clientHeight;
-    if(!w||!h)return;
+    const ratio=window.devicePixelRatio||1;
+    const width=round(bounds.width*ratio),height=round(bounds.height*ratio);
+    if(!width||!height)return;
     if(last&&now-last<14){requestDraw();return}
     const dt=last?min(.085,(now-last)/1000):1/60;
-    const ratio=min(max(1,devicePixelRatio),2,1536/max(w,h));
-    const width=round(w*ratio),height=round(h*ratio);
-    const nextKey=[width,height,params.height,params.ink,params.spread].join("/");
-    if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height}
-    if(key!==nextKey){frame=contours(width,height,params);key=nextKey}
+    if(!frame||width!==canvas.width||height!==canvas.height){
+      canvas.width=width;
+      canvas.height=height;
+      frame=contours(width,height,params);
+    }
     const speed=mtn.matches?0:params.speed/100;
     time+=dt*speed;
     last=now;
@@ -339,7 +356,20 @@
     if(speed||water.isActive(now/1000))requestDraw();
     else last=0;
   }
-  new ResizeObserver(requestDraw).observe(root);
+  new ResizeObserver(([entry])=>{
+    bounds=entry.contentRect;
+    requestDraw();
+  }).observe(canvas);
+  // A display change can leave the CSS size untouched, even while the
+  // animation is idle because of reduced motion.
+  function watchDensity(){
+    const query=matchMedia(`(resolution: ${window.devicePixelRatio||1}dppx)`);
+    query.addEventListener("change",()=>{
+      watchDensity();
+      requestDraw();
+    },{once:true});
+  }
+  watchDensity();
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=0;requestDraw()}).observe(root);
   mtn.addEventListener("change",requestDraw);
   document.addEventListener("visibilitychange",()=>{last=0;requestDraw()});
